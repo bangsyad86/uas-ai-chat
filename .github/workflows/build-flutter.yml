@@ -37,6 +37,11 @@ jobs:
             flutter create --platforms=android --project-name uas_ai_chat_app .
           fi
           rm -f test/widget_test.dart
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's|<manifest[^>]*>|&\n    <uses-permission android:name="android.permission.INTERNET"/>|' "$MANIFEST"
+          fi
+          grep -n "INTERNET" "$MANIFEST"
 
       - name: Install dependencies
         run: flutter pub get
