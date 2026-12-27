@@ -1,6 +1,6 @@
 # Panduan Deploy Backend Laravel di VPS (Alternatif Cloud Render)
 
-Jika kamu menyewa **VPS Ubuntu** (bisa dibayar via QRIS/VA tanpa kartu kredit), ikuti langkah ringkas berikut untuk menjalankan **Backend Laravel 13 + MySQL + Nginx + HTTPS**, sementara server **Ollama** tetap berjalan di **Modal** (atau di VPS GPU).
+Jika kamu menyewa **VPS Ubuntu** (bisa dibayar via QRIS/VA tanpa kartu kredit), ikuti langkah ringkas berikut untuk menjalankan **Backend Laravel 13 + MySQL + Nginx + HTTPS** yang terhubung ke **Groq Cloud API**.
 
 ## 1. Install Dependensi (Ubuntu 22.04 / 24.04)
 
@@ -43,7 +43,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Edit `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.domainkamu.com`, kredensial MySQL, serta `MODAL_ENDPOINT_URL`, `MODAL_KEY`, `MODAL_SECRET`, `AI_MODEL_NAME`), lalu:
+Edit `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.domainkamu.com`, kredensial MySQL, serta `GROQ_API_KEY`, `AI_MODEL_NAME`), lalu:
 
 ```bash
 php artisan migrate --force

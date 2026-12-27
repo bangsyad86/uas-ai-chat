@@ -3,11 +3,6 @@
 **/.env
 !**/.env.example
 
-# Python / Modal
-**/.venv/
-**/__pycache__/
-*.pyc
-
 # Laravel
 backend/vendor/
 backend/database/*.sqlite

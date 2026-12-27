@@ -227,10 +227,10 @@ event: done
 data: {"message_id":13,"session_id":1,"session_title":"Jelaskan perbedaan REST API dan GraphQL."}
 ```
 
-Jika terjadi error/timeout/cold start gagal:
+Jika terjadi error/timeout/kuota penuh:
 ```text
 event: error
-data: {"message":"Server model sedang sibuk atau waktu tunggu cold start habis. Silakan coba lagi.","retryable":true}
+data: {"message":"Tidak dapat terhubung ke server AI (Groq). Silakan coba lagi.","retryable":true}
 ```
 
 ### Contoh Uji dengan `curl`

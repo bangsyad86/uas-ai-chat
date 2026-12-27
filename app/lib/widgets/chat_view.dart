@@ -108,7 +108,7 @@ class _ChatViewState extends State<ChatView> {
                       },
                     ),
         ),
-        // Indikator cold start / status model
+        // Indikator status saat menunggu respons model
         if (chat.isStreaming && chat.statusText != null)
           Container(
             width: double.infinity,

@@ -14,7 +14,7 @@ php artisan key:generate
 
 Edit file `.env` dan sesuaikan:
 - Koneksi database **MySQL** (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
-- Kredensial **Modal** (`MODAL_ENDPOINT_URL`, `MODAL_KEY`, `MODAL_SECRET`, `AI_MODEL_NAME`).
+- Kredensial **Groq API** (`GROQ_API_KEY`, `AI_MODEL_NAME`).
 
 Lalu jalankan migrasi dan server:
 

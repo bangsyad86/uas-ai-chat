@@ -292,7 +292,7 @@ class ApiClient {
     try {
       response = await client.send(request).timeout(const Duration(seconds: 150));
     } on TimeoutException {
-      throw const ApiException('Waktu tunggu habis (kemungkinan model sedang cold start). Silakan coba lagi.');
+      throw const ApiException('Waktu tunggu habis. Silakan coba lagi.');
     } on SocketException {
       throw const ApiException('Tidak dapat terhubung ke server backend. Periksa URL backend & koneksi internet.');
     } on http.ClientException catch (e) {

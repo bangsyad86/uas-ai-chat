@@ -1,12 +1,12 @@
 # Aplikasi Flutter — Android & Windows (Tahap 3)
 
-Satu codebase Flutter yang berjalan di **Android** dan **Windows**, terhubung ke **Backend API Laravel** (tidak pernah mengakses Modal secara langsung).
+Satu codebase Flutter yang berjalan di **Android** dan **Windows**, terhubung ke **Backend API Laravel** (tidak pernah mengakses Groq API secara langsung).
 
 ## Fitur
 - Login & Register (Sanctum Bearer Token disimpan aman dengan `flutter_secure_storage`).
 - Daftar sesi chat (buat, buka, ganti judul, hapus).
 - Streaming jawaban AI bertahap (SSE) dengan rendering **Markdown** (`flutter_markdown_plus`).
-- Status **`"Model sedang dimuat..."`** saat *cold start* + tombol **Coba Lagi** saat error/timeout.
+- Status **`"Model sedang dimuat..."`** saat menunggu respons awal + tombol **Coba Lagi** saat error/timeout.
 - Layout responsif: **sidebar** di layar lebar (Windows, `>= 800px`), **drawer** di mobile (Android).
 - **URL backend bisa dikonfigurasi** langsung dari ikon pengaturan (⚙) sebelum maupun sesudah login.
 
