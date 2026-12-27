@@ -6,7 +6,7 @@ Proyek UAS **Server AI Online dengan Aplikasi Mobile (Android) dan Desktop (Wind
 Aplikasi Flutter (Android + Windows)
         │  HTTPS + Bearer Token (SSE Streaming)
         ▼
-Backend API Laravel 13 + Sanctum + Rate Limit (Render Free) ──► MySQL (TiDB Cloud Free)
+Backend API Laravel 13 + Sanctum + Rate Limit (EthioDeploy) ──► MySQL (TiDB Cloud Free)
         │  HTTPS + GROQ_API_KEY (Streaming SSE)
         ▼
 Groq Cloud API (openai/gpt-oss-120b — Gratis, Tanpa Kartu Kredit, Online 24/7)
@@ -92,7 +92,7 @@ flutter build windows --release
 
 Setelah aplikasi terbuka:
 1. Tekan ikon **⚙ (Pengaturan)** di halaman Login.
-2. Masukkan URL backend Laravel online (mis. `https://uas-ai-chat-backend.onrender.com`).
+2. Masukkan URL backend Laravel online (default sudah terisi `https://uas-ai-chat.ethiodeploy.app`).
 3. Tekan **Tes Koneksi** → **Simpan**.
 4. Register / Login, buat sesi chat, dan mulai bertanya!
 

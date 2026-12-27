@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,15 +8,8 @@ class ConfigStorage {
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
-  /// Default URL backend yang praktis untuk pengujian lokal:
-  /// - Android Emulator: http://10.0.2.2:8000
-  /// - Windows / platform lain: http://127.0.0.1:8000
-  static String get defaultBackendUrl {
-    if (!kIsWeb && Platform.isAndroid) {
-      return 'http://10.0.2.2:8000';
-    }
-    return 'http://127.0.0.1:8000';
-  }
+  /// Default URL backend produksi (tetap bisa diubah lewat tombol Pengaturan).
+  static String get defaultBackendUrl => 'https://uas-ai-chat.ethiodeploy.app';
 
   Future<String> getBackendUrl() async {
     final prefs = await SharedPreferences.getInstance();

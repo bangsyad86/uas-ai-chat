@@ -1,6 +1,6 @@
 # Dokumentasi REST API & SSE Streaming
 
-Base URL produksi (contoh): `https://uas-ai-chat-backend.onrender.com`
+Base URL produksi: `https://uas-ai-chat.ethiodeploy.app`
 Base URL lokal: `http://127.0.0.1:8000`
 
 Semua endpoint terproteksi mewajibkan header:
