@@ -29,9 +29,11 @@ class GroqService
         $maxChars = max(500, (int) config('ai.max_context_chars', 12000));
         $systemPrompt = trim((string) config('ai.system_prompt', ''));
 
+        // Gunakan reorder() agar mengabaikan orderBy('id') bawaan relasi messages()
+        // sehingga yang diambil selalu N pesan TERBARU, bukan N pesan terlama.
         $recent = $session->messages()
             ->whereIn('role', ['user', 'assistant'])
-            ->orderByDesc('id')
+            ->reorder('id', 'desc')
             ->limit($maxMessages)
             ->get()
             ->reverse()
