@@ -1,6 +1,6 @@
 # Diagram Arsitektur & Desain Sistem
 
-Dokumen ini menjelaskan alur data, struktur database, dan keputusan teknis penting pada proyek **UAS AI Chat** (siap dipakai untuk bahan presentasi).
+Dokumen ini menjelaskan arsitektur sistem, alur pengiriman pesan SSE, dan skema database pada proyek UAS AI Chat.
 
 ## 1. Diagram Arsitektur Utama
 
@@ -11,7 +11,7 @@ flowchart LR
         A2["Windows (Desktop .exe)"]
     end
 
-    subgraph Backend["Backend API (Laravel 13 + Sanctum - Render Free)"]
+    subgraph Backend["Backend API (Laravel 13 + Sanctum - EthioDeploy)"]
         B1["AuthController\n(Register/Login/Logout)"]
         B2["ChatSessionController\n(CRUD + Policy Isolasi User)"]
         B3["MessageController\n(SSE Streaming + Rate Limit)"]
@@ -97,10 +97,10 @@ erDiagram
 
 ---
 
-## 4. Ringkasan Keputusan Penting (Untuk Presentasi)
+## 4. Alasan Pemilihan Arsitektur
 
 1. **Pemisahan Backend & API AI**: `GROQ_API_KEY` tidak ditanam di APK/`.exe`, sehingga aman dari pembongkaran aplikasi dan kuota gratis dapat dikontrol lewat rate limit backend.
 2. **Riwayat di MySQL, Bukan di Layanan AI**: Semua riwayat percakapan disimpan di MySQL (TiDB Cloud) sehingga tetap aman, bisa dibuka kembali kapan saja di Android maupun Windows, dan penyedia model AI bisa diganti tanpa kehilangan data.
 3. **SSE (Server-Sent Events) vs WebSocket**: Jawaban AI hanya mengalir satu arah (server → klien). SSE berjalan di atas HTTP biasa dengan header `Authorization: Bearer`, lebih ringan, dan `fastcgi_buffering off` di Nginx memastikan teks tampil real-time.
 4. **Pembatasan Context Window**: Backend membatasi riwayat berdasarkan jumlah pesan **dan** total karakter agar respon tetap cepat dan hemat kuota token.
-5. **100% Online & Gratis Tanpa Kartu Kredit**: Menggunakan kombinasi **Render Free** (backend Docker + HTTPS), **TiDB Cloud Serverless** (MySQL 5 GiB gratis), dan **Groq API** (`openai/gpt-oss-120b`).
+5. **Hosting Online Tanpa Kartu Kredit**: Menggunakan EthioDeploy (Docker + HTTPS), TiDB Cloud Serverless (MySQL 5 GiB gratis), dan Groq API (`openai/gpt-oss-120b`).

@@ -1,13 +1,7 @@
 <?php
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Konfigurasi Groq API (OpenAI-Compatible)
-    |--------------------------------------------------------------------------
-    | Buat API key gratis di https://console.groq.com/keys
-    | Jangan pernah menulis API key di dalam kode — simpan di .env saja.
-    */
+    // Simpan GROQ_API_KEY di file .env.
     'groq_url' => (string) env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions'),
     'groq_api_key' => (string) env('GROQ_API_KEY', ''),
 

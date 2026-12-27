@@ -1,106 +1,81 @@
-# UAS AI Chat — Groq API + Laravel 13 + Flutter
+# UAS AI Chat
 
-Proyek UAS **Server AI Online dengan Aplikasi Mobile (Android) dan Desktop (Windows)** yang menyimpan riwayat percakapan (*session*) di database backend.
+Aplikasi AI chat lintas platform (Android dan Windows) dengan backend Laravel 13, database MySQL (TiDB Cloud Serverless), dan Groq API.
 
 ```text
-Aplikasi Flutter (Android + Windows)
-        │  HTTPS + Bearer Token (SSE Streaming)
+Flutter (Android + Windows)
+        │  HTTPS + Bearer Token (SSE)
         ▼
-Backend API Laravel 13 + Sanctum + Rate Limit (EthioDeploy) ──► MySQL (TiDB Cloud Free)
-        │  HTTPS + GROQ_API_KEY (Streaming SSE)
+Laravel 13 API (EthioDeploy) ──► MySQL (TiDB Cloud)
+        │  HTTPS + GROQ_API_KEY
         ▼
-Groq Cloud API (openai/gpt-oss-120b — Gratis, Tanpa Kartu Kredit, Online 24/7)
+Groq API (openai/gpt-oss-120b)
 ```
 
-> **Keamanan:** Aplikasi Flutter **tidak pernah** mengakses Groq secara langsung dan tidak menyimpan API key di dalam kode. Seluruh secret disimpan di file `.env` backend (tidak di-commit ke Git).
+Endpoint API aktif: `https://uas-ai-chat.ethiodeploy.app`
 
----
-
-## Struktur Proyek
+## Struktur Folder
 
 ```text
 uas-ai-chat/
-├── README.md                  # Panduan utama (instalasi, deploy, build)
-├── render.yaml                # Blueprint deploy Laravel ke Render (Cloud)
+├── README.md
 ├── docs/
-│   ├── architecture.md        # Diagram arsitektur, alur SSE, ERD & poin presentasi
-│   ├── api.md                 # Dokumentasi REST API & format event SSE
-│   └── deploy-vps.md          # Panduan alternatif deploy di VPS Ubuntu + Nginx
-├── backend/                   # (1) Backend API — Laravel 13 + Sanctum + MySQL + Groq
+│   ├── architecture.md   # Arsitektur, alur streaming SSE, dan ERD
+│   ├── api.md            # Referensi endpoint REST & event SSE
+│   └── deploy-vps.md     # Catatan deploy alternatif di VPS Ubuntu
+├── backend/              # Laravel 13 + Sanctum + MySQL + Groq
 │   ├── Dockerfile
 │   ├── docker/
-│   │   ├── nginx.conf
-│   │   └── entrypoint.sh
 │   ├── .env.example
 │   └── README.md
-└── app/                       # (2) Aplikasi Klien — Flutter (Android + Windows)
+└── app/                  # Flutter (Android + Windows)
     ├── pubspec.yaml
     ├── lib/
     └── README.md
 ```
 
----
-
-## Tahap A — Menjalankan Backend Laravel 13 (Lokal)
+## Menjalankan Backend Secara Lokal
 
 ```powershell
 cd backend
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
-# Isi DB_* (MySQL) dan GROQ_API_KEY dari https://console.groq.com/keys
+# Isi kredensial DB_* dan GROQ_API_KEY di .env
 php artisan migrate
 php artisan test
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
----
+## Deploy Backend (EthioDeploy + TiDB Cloud)
 
-## Tahap B — Deploy Online (Render Free + TiDB Cloud MySQL)
+1. Buat cluster gratis di TiDB Cloud Serverless (kompatibel MySQL, port `4000`, wajib TLS).
+2. Hubungkan repo GitHub ke EthioDeploy dengan **Root Directory** `backend` dan **Dockerfile Path** `Dockerfile`.
+3. Tambahkan environment variables sesuai `backend/.env.example` (set `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` dan centang *Runtime only*).
+4. Cek status server di `https://uas-ai-chat.ethiodeploy.app/api/health`.
 
-1. Buat database gratis di **TiDB Cloud Serverless** (kompatibel protokol MySQL penuh, tanpa kartu kredit) dan catat host, port (`4000`), database, username, password.
-2. Push repository ini ke GitHub (pastikan `.env` **tidak** ter-commit).
-3. Di **Render**, buat **New Blueprint / Web Service** → hubungkan repo GitHub → gunakan `render.yaml` / `backend/Dockerfile`.
-4. Isi environment variables (`APP_KEY`, `APP_URL`, `DB_*`, `GROQ_API_KEY`).
-5. Verifikasi endpoint health:
-   ```powershell
-   curl.exe https://<nama-service>.onrender.com/api/health
-   ```
+Untuk deploy di VPS Ubuntu + Nginx, lihat [docs/deploy-vps.md](docs/deploy-vps.md).
 
-*(Alternatif VPS Ubuntu + Nginx + Certbot HTTPS tersedia di [docs/deploy-vps.md](docs/deploy-vps.md).)*
+## Build Aplikasi Flutter
 
----
+Build APK Android dan Windows desktop otomatis berjalan lewat GitHub Actions (`.github/workflows/build-flutter.yml`). Hasil build bisa diunduh di tab **Actions -> Artifacts**.
 
-## Tahap C — Build Aplikasi Flutter (Android APK & Windows)
-
-Pastikan Flutter SDK sudah terpasang (`flutter --version`), lalu jalankan:
+Jika ingin build manual di lokal (Flutter SDK sudah terpasang):
 
 ```powershell
 cd app
 flutter create --platforms=android,windows --project-name uas_ai_chat_app .
 flutter pub get
-flutter analyze
-
-# Build APK Android
 flutter build apk --release
-# Output: app\build\app\outputs\flutter-apk\app-release.apk
-
-# Build Windows Desktop
 flutter build windows --release
-# Output: app\build\windows\x64\runner\Release\
 ```
 
-Setelah aplikasi terbuka:
-1. Tekan ikon **⚙ (Pengaturan)** di halaman Login.
-2. Masukkan URL backend Laravel online (default sudah terisi `https://uas-ai-chat.ethiodeploy.app`).
-3. Tekan **Tes Koneksi** → **Simpan**.
-4. Register / Login, buat sesi chat, dan mulai bertanya!
+URL backend default sudah mengarah ke `https://uas-ai-chat.ethiodeploy.app` dan tetap bisa diganti lewat ikon pengaturan di dalam aplikasi.
 
----
+## Dokumentasi
 
-## Dokumentasi Lengkap
-- [Diagram Arsitektur & Poin Presentasi](docs/architecture.md)
-- [Dokumentasi API & SSE Streaming](docs/api.md)
-- [Panduan Deploy VPS Alternatif](docs/deploy-vps.md)
-- [Detail Backend Laravel](backend/README.md)
-- [Detail Aplikasi Flutter](app/README.md)
+- [Arsitektur & ERD](docs/architecture.md)
+- [Dokumentasi API](docs/api.md)
+- [Deploy VPS](docs/deploy-vps.md)
+- [Backend README](backend/README.md)
+- [Flutter README](app/README.md)

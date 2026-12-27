@@ -29,7 +29,6 @@ class MessageController extends Controller
         $userText = trim($validated['content']);
         $reasoningEffort = $validated['reasoning_effort'] ?? null;
 
-        // 1. Simpan pesan user terlebih dahulu ke MySQL.
         $userMessage = $chatSession->messages()->create([
             'role' => 'user',
             'content' => $userText,
@@ -42,7 +41,6 @@ class MessageController extends Controller
         $chatSession->touch();
         $chatSession->save();
 
-        // 2. Susun riwayat percakapan terbatas sesuai context window.
         $contextMessages = $groq->buildContextMessages($chatSession);
 
         return response()->stream(function () use ($groq, $chatSession, $userMessage, $contextMessages, $reasoningEffort) {
@@ -85,7 +83,6 @@ class MessageController extends Controller
                     return;
                 }
 
-                // 3. Simpan jawaban lengkap asisten ke MySQL setelah streaming selesai.
                 $assistantMessage = $chatSession->messages()->create([
                     'role' => 'assistant',
                     'content' => $fullReply,

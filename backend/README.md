@@ -1,9 +1,8 @@
-# Backend API — Laravel 13 + Sanctum + MySQL (Tahap 2)
+# Backend API (Laravel 13 + Sanctum + MySQL)
 
-Backend perantara antara aplikasi **Flutter** dan **Groq Cloud API** (`openai/gpt-oss-120b`).
-Aplikasi klien tidak pernah menyimpan atau mengetahui `GROQ_API_KEY`.
+Backend perantara antara aplikasi Flutter dan Groq Cloud API (`openai/gpt-oss-120b`). API key Groq hanya disimpan di `.env` server.
 
-## 1. Persiapan Lokal
+## Setup Lokal
 
 ```powershell
 cd backend
@@ -12,45 +11,39 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Edit file `.env` dan sesuaikan:
-- Koneksi database **MySQL** (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
-- Kredensial **Groq API** (`GROQ_API_KEY`, `AI_MODEL_NAME`).
-
-Lalu jalankan migrasi dan server:
+Isi koneksi MySQL (`DB_*`) dan `GROQ_API_KEY` di `.env`, lalu jalankan:
 
 ```powershell
 php artisan migrate
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-> Untuk pengujian cepat tanpa MySQL, kamu juga bisa sementara memakai `DB_CONNECTION=sqlite` dan `php artisan migrate`, lalu beralih ke MySQL saat deploy.
+## Endpoint
 
-## 2. Daftar Endpoint API
-
-| Method | Endpoint | Auth | Fungsi |
+| Method | Path | Auth | Keterangan |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | Tidak | Cek status server |
-| `POST` | `/api/auth/register` | Tidak | Registrasi user baru |
-| `POST` | `/api/auth/login` | Tidak | Login & dapatkan token Sanctum |
+| `POST` | `/api/auth/register` | Tidak | Daftar akun |
+| `POST` | `/api/auth/login` | Tidak | Login & ambil token Sanctum |
 | `GET` | `/api/auth/me` | Sanctum | Profil user aktif |
 | `POST` | `/api/auth/logout` | Sanctum | Hapus token aktif |
-| `GET` | `/api/sessions` | Sanctum | Daftar sesi milik user |
+| `GET` | `/api/sessions` | Sanctum | Daftar sesi user |
 | `POST` | `/api/sessions` | Sanctum | Buat sesi baru |
-| `GET` | `/api/sessions/{id}` | Sanctum | Buka sesi + seluruh pesan |
+| `GET` | `/api/sessions/{id}` | Sanctum | Detail sesi & riwayat pesan |
 | `PATCH` | `/api/sessions/{id}` | Sanctum | Ganti judul sesi |
-| `DELETE` | `/api/sessions/{id}` | Sanctum | Hapus sesi (dan pesannya) |
-| `POST` | `/api/sessions/{id}/messages/stream` | Sanctum + Rate Limit | Kirim pertanyaan & stream SSE |
+| `DELETE` | `/api/sessions/{id}` | Sanctum | Hapus sesi |
+| `POST` | `/api/sessions/{id}/messages/stream` | Sanctum + Rate Limit | Kirim pesan & stream SSE |
 
-## 3. Format Event SSE
+## Event SSE
 
-Endpoint `POST /api/sessions/{id}/messages/stream` mengembalikan `Content-Type: text/event-stream`:
-- `event: user_saved` → `{"message_id":1,"session_id":1,"session_title":"..."}`
-- `event: status` → `{"message":"Model sedang dimuat..."}` / `{"message":"Menjawab..."}`
-- `event: chunk` → `{"content":"potongan teks..."}`
-- `event: done` → `{"message_id":2,"session_id":1,"session_title":"..."}`
-- `event: error` → `{"message":"...","retryable":true}`
+`POST /api/sessions/{id}/messages/stream` mengembalikan `text/event-stream` dengan event:
+- `user_saved`: pesan user tersimpan
+- `status`: status proses (`Sedang berpikir...` / `Menjawab...`)
+- `chunk`: potongan teks jawaban
+- `done`: jawaban selesai dan tersimpan
+- `error`: pesan error beserta flag `retryable`
 
-## 4. Menjalankan Automated Feature Test
+## Test
 
 ```powershell
 php artisan test
