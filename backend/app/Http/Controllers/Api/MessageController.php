@@ -23,9 +23,11 @@ class MessageController extends Controller
 
         $validated = $request->validate([
             'content' => ['required', 'string', 'min:1', 'max:8000'],
+            'reasoning_effort' => ['nullable', 'string', 'in:low,medium,high'],
         ]);
 
         $userText = trim($validated['content']);
+        $reasoningEffort = $validated['reasoning_effort'] ?? null;
 
         // 1. Simpan pesan user terlebih dahulu ke MySQL.
         $userMessage = $chatSession->messages()->create([
@@ -43,7 +45,7 @@ class MessageController extends Controller
         // 2. Susun riwayat percakapan terbatas sesuai context window.
         $contextMessages = $groq->buildContextMessages($chatSession);
 
-        return response()->stream(function () use ($groq, $chatSession, $userMessage, $contextMessages) {
+        return response()->stream(function () use ($groq, $chatSession, $userMessage, $contextMessages, $reasoningEffort) {
             // Hindari timeout PHP saat streaming berlangsung.
             @set_time_limit((int) config('ai.request_timeout', 120) + 60);
 
@@ -70,7 +72,8 @@ class MessageController extends Controller
                     },
                     onStatus: function (string $status) use ($sendEvent): void {
                         $sendEvent('status', ['message' => $status]);
-                    }
+                    },
+                    reasoningEffort: $reasoningEffort
                 );
 
                 $fullReply = trim($fullReply);

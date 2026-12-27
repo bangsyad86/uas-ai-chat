@@ -140,51 +140,98 @@ class _ChatViewState extends State<ChatView> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Focus(
-                        onKeyEvent: (node, event) {
-                          if (event is KeyDownEvent &&
-                              event.logicalKey == LogicalKeyboardKey.enter &&
-                              !HardwareKeyboard.instance.isShiftPressed) {
-                            if (!chat.isStreaming) _send();
-                            return KeyEventResult.handled;
-                          }
-                          return KeyEventResult.ignored;
-                        },
-                        child: TextField(
-                          controller: _inputCtrl,
-                          minLines: 1,
-                          maxLines: 5,
-                          textInputAction: TextInputAction.newline,
-                          decoration: const InputDecoration(
-                            hintText: 'Tulis pertanyaanmu di sini...',
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                    // Pilihan level thinking (reasoning_effort)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.psychology_outlined,
+                            size: 16,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          Text(
+                            'Thinking:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          for (final option in const [
+                            ('low', 'Cepat'),
+                            ('medium', 'Seimbang'),
+                            ('high', 'Mendalam'),
+                          ])
+                            ChoiceChip(
+                              label: Text(
+                                option.$2,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              selected: chat.reasoningEffort == option.$1,
+                              onSelected: chat.isStreaming
+                                  ? null
+                                  : (_) => chat.setReasoningEffort(option.$1),
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Focus(
+                            onKeyEvent: (node, event) {
+                              if (event is KeyDownEvent &&
+                                  event.logicalKey == LogicalKeyboardKey.enter &&
+                                  !HardwareKeyboard.instance.isShiftPressed) {
+                                if (!chat.isStreaming) _send();
+                                return KeyEventResult.handled;
+                              }
+                              return KeyEventResult.ignored;
+                            },
+                            child: TextField(
+                              controller: _inputCtrl,
+                              minLines: 1,
+                              maxLines: 5,
+                              textInputAction: TextInputAction.newline,
+                              decoration: const InputDecoration(
+                                hintText: 'Tulis pertanyaanmu di sini...',
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        chat.isStreaming
+                            ? IconButton.filledTonal(
+                                tooltip: 'Hentikan',
+                                onPressed: chat.stopStreaming,
+                                icon: const Icon(Icons.stop),
+                              )
+                            : IconButton.filled(
+                                tooltip: 'Kirim',
+                                onPressed: _send,
+                                icon: const Icon(Icons.send),
+                              ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    chat.isStreaming
-                        ? IconButton.filledTonal(
-                            tooltip: 'Hentikan',
-                            onPressed: chat.stopStreaming,
-                            icon: const Icon(Icons.stop),
-                          )
-                        : IconButton.filled(
-                            tooltip: 'Kirim',
-                            onPressed: _send,
-                            icon: const Icon(Icons.send),
-                          ),
                   ],
                 ),
               ),

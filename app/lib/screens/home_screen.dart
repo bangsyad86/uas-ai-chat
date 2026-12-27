@@ -14,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   static const double _desktopBreakpoint = 800;
+  bool _sidebarOpen = true;
 
   @override
   void initState() {
@@ -38,15 +39,25 @@ class _HomeScreenState extends State<HomeScreen> {
           return Scaffold(
             body: Row(
               children: [
-                const SizedBox(
-                  width: 280,
-                  child: SessionListPanel(isInDrawer: false),
-                ),
-                const VerticalDivider(width: 1),
+                if (_sidebarOpen) ...[
+                  const SizedBox(
+                    width: 280,
+                    child: SessionListPanel(isInDrawer: false),
+                  ),
+                  const VerticalDivider(width: 1),
+                ],
                 Expanded(
                   child: Column(
                     children: [
                       AppBar(
+                        leading: IconButton(
+                          tooltip: _sidebarOpen ? 'Tutup Sidebar' : 'Buka Sidebar',
+                          onPressed: () =>
+                              setState(() => _sidebarOpen = !_sidebarOpen),
+                          icon: Icon(
+                            _sidebarOpen ? Icons.menu_open : Icons.menu,
+                          ),
+                        ),
                         title: Text(title, overflow: TextOverflow.ellipsis),
                         actions: [
                           IconButton(

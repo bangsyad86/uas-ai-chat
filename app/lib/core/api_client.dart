@@ -283,10 +283,14 @@ class ApiClient {
     required int sessionId,
     required String content,
     required http.Client client,
+    String reasoningEffort = 'low',
   }) async* {
     final request = http.Request('POST', _uri('/sessions/$sessionId/messages/stream'));
     request.headers.addAll(_headers(jsonBody: true, sse: true));
-    request.body = jsonEncode({'content': content});
+    request.body = jsonEncode({
+      'content': content,
+      'reasoning_effort': reasoningEffort,
+    });
 
     final http.StreamedResponse response;
     try {

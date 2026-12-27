@@ -73,7 +73,12 @@ class GroqService
      * @param  callable(string): void|null  $onStatus
      * @return string Jawaban lengkap yang berhasil terkumpul
      */
-    public function streamChat(array $messages, callable $onChunk, ?callable $onStatus = null): string
+    public function streamChat(
+        array $messages,
+        callable $onChunk,
+        ?callable $onStatus = null,
+        ?string $reasoningEffort = null
+    ): string
     {
         $url = (string) config('ai.groq_url', 'https://api.groq.com/openai/v1/chat/completions');
         $apiKey = (string) config('ai.groq_api_key');
@@ -93,9 +98,9 @@ class GroqService
             'stream' => true,
         ];
 
-        $reasoningEffort = trim((string) config('ai.reasoning_effort', 'low'));
-        if ($reasoningEffort !== '' && str_contains($modelName, 'gpt-oss')) {
-            $payload['reasoning_effort'] = $reasoningEffort;
+        $effort = trim((string) ($reasoningEffort ?? config('ai.reasoning_effort', 'low')));
+        if (in_array($effort, ['low', 'medium', 'high'], true) && str_contains($modelName, 'gpt-oss')) {
+            $payload['reasoning_effort'] = $effort;
         }
 
         try {

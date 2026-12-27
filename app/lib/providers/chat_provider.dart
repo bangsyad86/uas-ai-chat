@@ -18,6 +18,7 @@ class ChatProvider extends ChangeNotifier {
   String? _statusText;
   String? _errorMessage;
   String? _failedPrompt;
+  String _reasoningEffort = 'low';
 
   http.Client? _activeStreamClient;
 
@@ -32,6 +33,14 @@ class ChatProvider extends ChangeNotifier {
   String? get statusText => _statusText;
   String? get errorMessage => _errorMessage;
   String? get failedPrompt => _failedPrompt;
+  String get reasoningEffort => _reasoningEffort;
+
+  void setReasoningEffort(String effort) {
+    if (effort == 'low' || effort == 'medium' || effort == 'high') {
+      _reasoningEffort = effort;
+      notifyListeners();
+    }
+  }
 
   void reset() {
     stopStreaming();
@@ -173,6 +182,7 @@ class ChatProvider extends ChangeNotifier {
         sessionId: sessionId,
         content: text,
         client: client,
+        reasoningEffort: _reasoningEffort,
       )) {
         switch (event.event) {
           case 'user_saved':
