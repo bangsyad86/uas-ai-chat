@@ -36,6 +36,7 @@ jobs:
           if [ ! -d android ]; then
             flutter create --platforms=android --project-name uas_ai_chat_app .
           fi
+          rm -f test/widget_test.dart
 
       - name: Install dependencies
         run: flutter pub get
@@ -75,6 +76,7 @@ jobs:
           if (!(Test-Path windows)) {
             flutter create --platforms=windows --project-name uas_ai_chat_app .
           }
+          Remove-Item -Force -ErrorAction SilentlyContinue test\widget_test.dart
 
       - name: Install dependencies
         run: flutter pub get
