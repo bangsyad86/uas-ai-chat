@@ -63,7 +63,7 @@ class MessageBubble extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Model sedang dimuat...',
+                  'Sedang berpikir...',
                   style: TextStyle(
                     color: textColor.withValues(alpha: 0.8),
                     fontSize: 13.5,

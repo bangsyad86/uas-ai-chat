@@ -161,7 +161,7 @@ class ChatProvider extends ChangeNotifier {
     ));
 
     _isStreaming = true;
-    _statusText = 'Model sedang dimuat...';
+    _statusText = 'Sedang berpikir...';
     notifyListeners();
 
     final client = http.Client();

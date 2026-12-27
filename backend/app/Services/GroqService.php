@@ -84,7 +84,18 @@ class GroqService
         }
 
         if ($onStatus !== null) {
-            $onStatus('Model sedang dimuat...');
+            $onStatus('Sedang berpikir...');
+        }
+
+        $payload = [
+            'model' => $modelName,
+            'messages' => $messages,
+            'stream' => true,
+        ];
+
+        $reasoningEffort = trim((string) config('ai.reasoning_effort', 'low'));
+        if ($reasoningEffort !== '' && str_contains($modelName, 'gpt-oss')) {
+            $payload['reasoning_effort'] = $reasoningEffort;
         }
 
         try {
@@ -94,11 +105,7 @@ class GroqService
                     'Accept' => 'text/event-stream',
                     'Authorization' => 'Bearer ' . $apiKey,
                 ],
-                'json' => [
-                    'model' => $modelName,
-                    'messages' => $messages,
-                    'stream' => true,
-                ],
+                'json' => $payload,
                 'stream' => true,
                 'connect_timeout' => (int) config('ai.connect_timeout', 30),
                 'timeout' => (int) config('ai.request_timeout', 120),
@@ -127,9 +134,9 @@ class GroqService
                 break;
             }
 
-            $chunk = $body->read(1024);
+            $chunk = $body->read(256);
             if ($chunk === '') {
-                usleep(10000);
+                usleep(2000);
                 continue;
             }
 

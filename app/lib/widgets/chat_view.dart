@@ -108,31 +108,6 @@ class _ChatViewState extends State<ChatView> {
                       },
                     ),
         ),
-        // Indikator status saat menunggu respons model
-        if (chat.isStreaming && chat.statusText != null)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: colorScheme.secondaryContainer.withValues(alpha: 0.6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  chat.statusText!,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.onSecondaryContainer,
-                  ),
-                ),
-              ],
-            ),
-          ),
         // Banner error dengan tombol Coba Lagi
         if (!chat.isStreaming && chat.errorMessage != null)
           Container(

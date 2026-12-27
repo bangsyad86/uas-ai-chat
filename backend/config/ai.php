@@ -14,6 +14,9 @@ return [
     // Nama model aktif di Groq
     'model_name' => (string) env('AI_MODEL_NAME', 'openai/gpt-oss-120b'),
 
+    // Level reasoning untuk model gpt-oss (low = respon ~2x lebih cepat, medium/high = lebih mendalam)
+    'reasoning_effort' => (string) env('AI_REASONING_EFFORT', 'low'),
+
     // System prompt default
     'system_prompt' => (string) env(
         'AI_SYSTEM_PROMPT',
